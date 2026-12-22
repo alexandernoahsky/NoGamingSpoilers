@@ -1,0 +1,137 @@
+{
+  "extensionDescription": {
+    "message": "Masque les publications, vidéos et commentaires sur les jeux que vous n'avez pas finis. Tout reste sur votre ordinateur."
+  },
+  "hiddenPost": {
+    "message": "Spoiler possible. Cliquez pour afficher."
+  },
+  "hiddenPostLabel": {
+    "message": "Spoiler possible masqué. Appuyez sur Entrée pour l'afficher."
+  },
+  "showAll": {
+    "message": "Tout afficher"
+  },
+  "hiddenOnPage": {
+    "message": "Masqués sur cette page : $1"
+  },
+  "addGameLabel": {
+    "message": "À quel jeu jouez-vous ?"
+  },
+  "addGame": {
+    "message": "Ajouter"
+  },
+  "alreadyListed": {
+    "message": "Ce jeu est déjà dans votre liste."
+  },
+  "listFull": {
+    "message": "Votre liste est pleine. Retirez d'abord un jeu."
+  },
+  "oneWordNote": {
+    "message": "Un nom d'un seul mot peut aussi masquer des publications sans rapport avec le jeu."
+  },
+  "emptyList": {
+    "message": "Ajoutez un jeu pour masquer ses spoilers."
+  },
+  "finishedGames": {
+    "message": "Jeux terminés"
+  },
+  "finishedIt": {
+    "message": "Terminé"
+  },
+  "playAgain": {
+    "message": "Masquer à nouveau"
+  },
+  "removeGame": {
+    "message": "Retirer $1"
+  },
+  "extraWords": {
+    "message": "Masquer aussi ces mots, séparés par des virgules"
+  },
+  "extraWordsExample": {
+    "message": "personnages, boss ou lieux"
+  },
+  "everySite": {
+    "message": "Protéger tous les sites"
+  },
+  "everySiteNote": {
+    "message": "Les sites de jeux, de vidéos, de recherche et les réseaux sociaux sont déjà couverts. Rechargez les onglets ouverts après un changement."
+  },
+  "privacyNote": {
+    "message": "Votre liste ne quitte jamais ce navigateur. NoGamingSpoilers n'envoie aucune requête réseau."
+  },
+  "hideSpoilers": {
+    "message": "Masquer les spoilers"
+  },
+  "pausedNote": {
+    "message": "En pause. Les spoilers ne sont pas masqués."
+  },
+  "playingTitle": {
+    "message": "Spoilers masqués pour"
+  },
+  "openLibrary": {
+    "message": "Choisir des jeux"
+  },
+  "finishedGame": {
+    "message": "$1 terminé"
+  },
+  "nameTooShort": {
+    "message": "Saisissez au moins deux lettres ou chiffres."
+  },
+  "libraryTitle": {
+    "message": "À quoi jouez-vous ?"
+  },
+  "libraryIntro": {
+    "message": "Choisissez les jeux que vous n'avez pas finis. Les publications, vidéos et commentaires à leur sujet restent couverts jusqu'à ce que vous les ayez terminés."
+  },
+  "searchLabel": {
+    "message": "Rechercher ou saisir un jeu"
+  },
+  "genresLabel": {
+    "message": "Genres"
+  },
+  "emptyLibrary": {
+    "message": "Choisissez un jeu sur l'étagère et il apparaîtra ici."
+  },
+  "hidingSpoilers": {
+    "message": "Spoilers masqués"
+  },
+  "nowHiding": {
+    "message": "Les spoilers sont maintenant masqués pour $1."
+  },
+  "noLongerHiding": {
+    "message": "Les spoilers ne sont plus masqués pour $1."
+  },
+  "notInLibrary": {
+    "message": "Ce jeu n'est pas sur l'étagère, mais vous pouvez l'ajouter."
+  },
+  "remove": {
+    "message": "Retirer"
+  },
+  "genre_all": {
+    "message": "Tous"
+  },
+  "genre_rpg": {
+    "message": "Jeu de rôle"
+  },
+  "genre_action": {
+    "message": "Action"
+  },
+  "genre_adventure": {
+    "message": "Aventure"
+  },
+  "genre_shooter": {
+    "message": "Tir"
+  },
+  "genre_horror": {
+    "message": "Horreur"
+  },
+  "genre_platformer": {
+    "message": "Plateforme"
+  },
+  "genre_puzzle": {
+    "message": "Énigmes et mystère"
+  },
+  "genre_strategy": {
+    "message": "Stratégie et tactique"
+  }
+}

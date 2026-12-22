@@ -1,0 +1,137 @@
+{
+  "extensionDescription": {
+    "message": "プレイ中のゲームに関する投稿、動画、コメントを隠します。データはすべてお使いのパソコンに残ります。"
+  },
+  "hiddenPost": {
+    "message": "ネタバレの可能性があります。クリックで表示します。"
+  },
+  "hiddenPostLabel": {
+    "message": "ネタバレの可能性がある投稿を隠しました。Enterキーで表示します。"
+  },
+  "showAll": {
+    "message": "すべて表示"
+  },
+  "hiddenOnPage": {
+    "message": "このページで隠した数: $1"
+  },
+  "addGameLabel": {
+    "message": "プレイ中のゲームは何ですか？"
+  },
+  "addGame": {
+    "message": "追加"
+  },
+  "alreadyListed": {
+    "message": "そのゲームはすでにリストにあります。"
+  },
+  "listFull": {
+    "message": "リストがいっぱいです。先にゲームを削除してください。"
+  },
+  "oneWordNote": {
+    "message": "一語だけの名前では、ゲームと関係のない投稿も隠れることがあります。"
+  },
+  "emptyList": {
+    "message": "ゲームを追加すると、そのネタバレを隠します。"
+  },
+  "finishedGames": {
+    "message": "クリア済みのゲーム"
+  },
+  "finishedIt": {
+    "message": "クリアした"
+  },
+  "playAgain": {
+    "message": "もう一度隠す"
+  },
+  "removeGame": {
+    "message": "$1を削除"
+  },
+  "extraWords": {
+    "message": "一緒に隠す言葉（カンマ区切り）"
+  },
+  "extraWordsExample": {
+    "message": "キャラクター、ボス、場所の名前"
+  },
+  "everySite": {
+    "message": "すべてのウェブサイトで保護する"
+  },
+  "everySiteNote": {
+    "message": "ゲーム、動画、SNS、検索サイトはすでに対象です。変更後は開いているタブを再読み込みしてください。"
+  },
+  "privacyNote": {
+    "message": "リストがこのブラウザーの外に出ることはありません。NoGamingSpoilersは通信を行いません。"
+  },
+  "hideSpoilers": {
+    "message": "ネタバレを隠す"
+  },
+  "pausedNote": {
+    "message": "一時停止中です。ネタバレは隠されていません。"
+  },
+  "playingTitle": {
+    "message": "ネタバレを隠しているゲーム"
+  },
+  "openLibrary": {
+    "message": "ゲームを選ぶ"
+  },
+  "finishedGame": {
+    "message": "$1をクリアした"
+  },
+  "nameTooShort": {
+    "message": "2文字以上入力してください。"
+  },
+  "libraryTitle": {
+    "message": "何をプレイしていますか？"
+  },
+  "libraryIntro": {
+    "message": "まだクリアしていないゲームを選んでください。クリアするまで、関連する投稿、動画、コメントを隠します。"
+  },
+  "searchLabel": {
+    "message": "検索、またはゲーム名を入力"
+  },
+  "genresLabel": {
+    "message": "ジャンル"
+  },
+  "emptyLibrary": {
+    "message": "棚からゲームを選ぶと、ここに表示されます。"
+  },
+  "hidingSpoilers": {
+    "message": "ネタバレを隠し中"
+  },
+  "nowHiding": {
+    "message": "$1のネタバレを隠しています。"
+  },
+  "noLongerHiding": {
+    "message": "$1のネタバレを隠すのをやめました。"
+  },
+  "notInLibrary": {
+    "message": "棚にはないゲームですが、追加できます。"
+  },
+  "remove": {
+    "message": "削除"
+  },
+  "genre_all": {
+    "message": "すべて"
+  },
+  "genre_rpg": {
+    "message": "RPG"
+  },
+  "genre_action": {
+    "message": "アクション"
+  },
+  "genre_adventure": {
+    "message": "アドベンチャー"
+  },
+  "genre_shooter": {
+    "message": "シューター"
+  },
+  "genre_horror": {
+    "message": "ホラー"
+  },
+  "genre_platformer": {
+    "message": "プラットフォーマー"
+  },
+  "genre_puzzle": {
+    "message": "パズルとミステリー"
+  },
+  "genre_strategy": {
+    "message": "ストラテジー"
+  }
+}

@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: MIT */
+
+body {
+  width: 350px;
+  padding: var(--space);
+  display: grid;
+  gap: 14px;
+}
+
+header { display: flex; align-items: center; gap: 10px; }
+h1 { flex: 1; font-size: 17px; font-weight: 750; letter-spacing: -0.01em; }
+h2 { margin-bottom: 6px; font-size: 14px; }
+
+#page {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  color: var(--on-case);
+  background: repeating-linear-gradient(135deg, var(--cover-base) 0 14px, var(--cover-stripe) 14px 28px);
+  border-radius: var(--corner);
+}
+
+#page button { color: var(--ink); }
+
+#add-game { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+#add-game > ul, #add-game > p { grid-column: 1 / -1; }
+#add-note:empty, #suggestions:empty { display: none; }
+#suggestions button { width: 100%; padding: 6px 12px; text-align: start; background: none; border-color: transparent; }
+#suggestions button:hover, #suggestions button:focus-visible { background: var(--panel); }
+
+#playing { max-height: 230px; margin: 0 -4px; padding: 0 4px; overflow-y: auto; }
+#playing li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+#playing span { flex: 1; font-weight: 600; overflow-wrap: anywhere; }

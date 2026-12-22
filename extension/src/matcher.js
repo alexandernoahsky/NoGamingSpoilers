@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: MIT
+// Decides whether a piece of text mentions one of the player's games.
+// Copes with accents, punctuation, hashtags, "VII" against "7" and short forms such as BG3.
+
+const ROMAN = ['', '', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi'];
+
+const APOSTROPHES = /['’‘`]/g;
+
+function normalise(text) {
+  return text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(APOSTROPHES, '')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+function numeralValue(token) {
+  const roman = ROMAN.indexOf(token, 2);
+  if (roman > 0) return roman;
+  return /^\d{1,2}$/.test(token) ? Number(token) : 0;
+}
+
+function numeralPattern(value) {
+  return ROMAN[value] ? `(?:${value}|${ROMAN[value]})` : String(value);
+}
+
+// Japanese and Chinese are written without spaces, so a title there has no word edge to look for.
+function withWordEdges(pattern, phrase) {
+  const unspaced = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+  const before = unspaced.test(phrase[0]) ? '' : '(?<![\\p{L}\\p{N}])';
+  const after = unspaced.test(phrase.at(-1)) ? '' : '(?![\\p{L}\\p{N}])';
+  return before + pattern + after;
+}
+
+function phrasePattern(phrase) {
+  const tokens = phrase.split(' ').map((token, index) => {
+    const value = index > 0 ? numeralValue(token) : 0;
+    return value > 1 ? numeralPattern(value) : token;
+  });
+  return withWordEdges(tokens.join(' ?'), phrase);
+}
+
+// Only numbered games get a short form: "BG3" is distinctive, "ER" would hide half the internet.
+function shortFormPattern(phrase) {
+  const tokens = phrase.split(' ').filter((token) => token !== 'part');
+  const value = numeralValue(tokens.at(-1));
+  const initials = tokens.slice(0, -1).map((token) => token[0]).join('');
+  if (value < 2 || initials.length < 2) return null;
+  // "RE 4" with a space is also how people write "re: 4 tickets".
+  const gap = initials.length > 2 ? ' ?' : '';
+  return withWordEdges(initials + gap + numeralPattern(value), 'a');
+}
+
+function buildMatcher(games) {
+  const patterns = new Set();
+  for (const game of games) {
+    if (game.finished) continue;
+    const name = normalise(game.name);
+    for (const phrase of [name, ...game.extraWords.map(normalise)]) {
+      if (phrase.length > 1) patterns.add(phrasePattern(phrase));
+    }
+    const shortForm = name.length > 1 && shortFormPattern(name);
+    if (shortForm) patterns.add(shortForm);
+  }
+  if (patterns.size === 0) return null;
+  const mention = new RegExp([...patterns].join('|'), 'u');
+  // Read both ways: "Baldurs Gate" should find "Baldur's Gate", and "Elden Ring's DLC" is still Elden Ring.
+  return (text) => mention.test(normalise(text)) || mention.test(normalise(text.replace(APOSTROPHES, ' ')));
+}

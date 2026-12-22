@@ -1,0 +1,58 @@
+/* SPDX-License-Identifier: MIT */
+/* Covers a post without changing its size, so the page does not jump when a cover appears or goes. */
+
+[data-spoiler-cover] {
+  --cover-base: #2f2757;
+  --cover-text: #f3f1fb;
+  --cover-focus: #f0b323;
+  --cover-radius: 8px;
+
+  color: transparent !important;
+  text-shadow: none !important;
+  background: none !important;
+  cursor: pointer !important;
+  user-select: none !important;
+}
+
+[data-spoiler-cover="flow"] {
+  position: relative !important;
+}
+
+/* Hidden outright: blurred headlines can still be guessed, and screen readers would read them aloud. */
+[data-spoiler-cover] * {
+  visibility: hidden !important;
+}
+
+[data-spoiler-cover]::before {
+  visibility: hidden !important;
+}
+
+[data-spoiler-cover]::after {
+  content: "__MSG_hiddenPost__" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 5 !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  overflow: hidden !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: var(--cover-text) !important;
+  font: 500 13px/1.35 system-ui, sans-serif !important;
+  text-align: center !important;
+  text-indent: 0 !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  background: var(--cover-base) !important;
+  border-radius: var(--cover-radius) !important;
+}
+
+[data-spoiler-cover]:focus-visible::after {
+  outline: 3px solid var(--cover-focus) !important;
+  outline-offset: -3px !important;
+}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>NoGamingSpoilers</title>
+  <link rel="icon" href="../icons/icon.svg">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="library.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand"><img src="../icons/icon.svg" alt="" width="36" height="36">NoGamingSpoilers</p>
+      <h1 data-text="libraryTitle"></h1>
+      <p data-text="libraryIntro"></p>
+    </header>
+
+    <form id="find" role="search">
+      <input id="search" type="search" maxlength="80" autocomplete="off" autofocus data-label="searchLabel" data-example="searchLabel">
+      <div id="genres" role="group" data-label="genresLabel"></div>
+    </form>
+    <p id="note" role="status"></p>
+
+    <ul id="cases"></ul>
+  </main>
+
+  <aside>
+    <section>
+      <h2 data-text="playingTitle"></h2>
+      <p id="empty" class="quiet" data-text="emptyLibrary"></p>
+      <ul id="playing"></ul>
+    </section>
+
+    <section id="finished-section" hidden>
+      <h2 data-text="finishedGames"></h2>
+      <ul id="finished"></ul>
+    </section>
+
+    <section class="settings">
+      <label class="switch"><strong data-text="everySite"></strong><input type="checkbox" id="every-site" role="switch"></label>
+      <p class="quiet" data-text="everySiteNote"></p>
+      <p class="quiet" data-text="privacyNote"></p>
+    </section>
+  </aside>
+
+  <template id="case">
+    <li><button type="button" class="case">
+      <svg class="art" viewBox="0 0 24 24" aria-hidden="true"><path/></svg>
+      <span class="title"></span>
+      <span class="cover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-text="hidingSpoilers"></span></span>
+    </button></li>
+  </template>
+
+  <template id="listed">
+    <li>
+      <h3></h3>
+      <label class="extra"><span class="quiet" data-text="extraWords"></span><input maxlength="400" autocomplete="off" data-example="extraWordsExample"></label>
+      <div class="actions"><button type="button" class="move"></button><button type="button" class="remove" data-text="remove"></button></div>
+    </li>
+  </template>
+
+  <script src="../src/matcher.js"></script>
+  <script src="../shared/catalogue.js"></script>
+  <script src="../shared/games.js"></script>
+  <script src="library.js"></script>
+</body>
+</html>

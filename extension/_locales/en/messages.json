@@ -1,0 +1,137 @@
+{
+  "extensionDescription": {
+    "message": "Hides posts, videos and comments about the games you are still playing. Everything stays on your computer."
+  },
+  "hiddenPost": {
+    "message": "Possible spoiler. Click to show."
+  },
+  "hiddenPostLabel": {
+    "message": "Possible spoiler hidden. Press Enter to show it."
+  },
+  "showAll": {
+    "message": "Show all"
+  },
+  "hiddenOnPage": {
+    "message": "Hidden on this page: $1"
+  },
+  "addGameLabel": {
+    "message": "Which game are you playing?"
+  },
+  "addGame": {
+    "message": "Add"
+  },
+  "alreadyListed": {
+    "message": "That game is already on your list."
+  },
+  "listFull": {
+    "message": "Your list is full. Remove a game first."
+  },
+  "oneWordNote": {
+    "message": "One-word names can also hide posts that have nothing to do with the game."
+  },
+  "emptyList": {
+    "message": "Add a game to start hiding spoilers for it."
+  },
+  "finishedGames": {
+    "message": "Finished games"
+  },
+  "finishedIt": {
+    "message": "Finished it"
+  },
+  "playAgain": {
+    "message": "Hide again"
+  },
+  "removeGame": {
+    "message": "Remove $1"
+  },
+  "extraWords": {
+    "message": "Also hide these words, separated by commas"
+  },
+  "extraWordsExample": {
+    "message": "character, boss or place names"
+  },
+  "everySite": {
+    "message": "Protect every website"
+  },
+  "everySiteNote": {
+    "message": "Gaming, video, social and search sites are already covered. Reload open tabs after changing this."
+  },
+  "privacyNote": {
+    "message": "Your list never leaves this browser. NoGamingSpoilers makes no network requests."
+  },
+  "hideSpoilers": {
+    "message": "Hide spoilers"
+  },
+  "pausedNote": {
+    "message": "Paused. Spoilers are not being hidden."
+  },
+  "playingTitle": {
+    "message": "Hiding spoilers for"
+  },
+  "openLibrary": {
+    "message": "Choose games"
+  },
+  "finishedGame": {
+    "message": "Finished $1"
+  },
+  "nameTooShort": {
+    "message": "Type at least two letters or numbers."
+  },
+  "libraryTitle": {
+    "message": "What are you playing?"
+  },
+  "libraryIntro": {
+    "message": "Pick the games you haven't finished. Posts, videos and comments about them stay covered until you say you're done."
+  },
+  "searchLabel": {
+    "message": "Search, or type any game"
+  },
+  "genresLabel": {
+    "message": "Genres"
+  },
+  "emptyLibrary": {
+    "message": "Pick a game from the shelf and it shows up here."
+  },
+  "hidingSpoilers": {
+    "message": "Hiding spoilers"
+  },
+  "nowHiding": {
+    "message": "Now hiding spoilers for $1."
+  },
+  "noLongerHiding": {
+    "message": "No longer hiding spoilers for $1."
+  },
+  "notInLibrary": {
+    "message": "That one isn't on our shelf, but you can still add it."
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "genre_all": {
+    "message": "All"
+  },
+  "genre_rpg": {
+    "message": "Role-playing"
+  },
+  "genre_action": {
+    "message": "Action"
+  },
+  "genre_adventure": {
+    "message": "Adventure"
+  },
+  "genre_shooter": {
+    "message": "Shooter"
+  },
+  "genre_horror": {
+    "message": "Horror"
+  },
+  "genre_platformer": {
+    "message": "Platformer"
+  },
+  "genre_puzzle": {
+    "message": "Puzzle and mystery"
+  },
+  "genre_strategy": {
+    "message": "Strategy and tactics"
+  }
+}

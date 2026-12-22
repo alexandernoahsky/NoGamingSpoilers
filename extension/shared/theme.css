@@ -1,0 +1,90 @@
+/* SPDX-License-Identifier: MIT */
+/* Console-shell greys, the purple of old controller buttons, and four face-button colours for genres. */
+
+:root {
+  color-scheme: light dark;
+  --shell: light-dark(#dedde8, #211c38);
+  --panel: light-dark(#f4f3f9, #2c2649);
+  --field: light-dark(#ffffff, #1a162d);
+  --ink: light-dark(#251f45, #f1effa);
+  --quiet: light-dark(#5b5577, #b5afd0);
+  --line: light-dark(#bcb9cf, #4b4371);
+  --button: light-dark(#5b45b0, #b6a5ff);
+  --on-button: light-dark(#ffffff, #211c38);
+  --cover-base: #2f2757;
+  --cover-stripe: #372e64;
+  --on-case: #ffffff;
+  --red: #b92940;
+  --amber: #94610a;
+  --green: #1f7a51;
+  --blue: #2857b5;
+  --plum: #81347f;
+  --slate: #465672;
+  --teal: #12707c;
+  --rust: #a4461d;
+  --corner: 8px;
+  --space: 16px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--shell);
+  font: 15px/1.45 system-ui, sans-serif;
+}
+
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+
+button, input { font: inherit; color: inherit; }
+
+button {
+  padding: 7px 12px;
+  cursor: pointer;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+}
+
+button:hover { border-color: var(--button); }
+
+button.main {
+  font-weight: 650;
+  color: var(--on-button);
+  background: var(--button);
+  border-color: var(--button);
+}
+
+input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+}
+
+input::placeholder { color: var(--quiet); opacity: 1; }
+
+input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 12px;
+  background: radial-gradient(circle at 12px, var(--field) 8px, transparent 8.5px) var(--quiet);
+}
+
+input[type="checkbox"]:checked {
+  background: radial-gradient(circle at 30px, var(--field) 8px, transparent 8.5px) var(--button);
+}
+
+:focus-visible { outline: 3px solid var(--button); outline-offset: 2px; }
+
+.quiet { color: var(--quiet); font-size: 13px; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }

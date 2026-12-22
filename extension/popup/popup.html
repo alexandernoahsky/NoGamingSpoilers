@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>NoGamingSpoilers</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/icon.svg" alt="" width="30" height="30">
+    <h1>NoGamingSpoilers</h1>
+    <input type="checkbox" id="protection" role="switch" data-label="hideSpoilers">
+  </header>
+  <p id="paused" class="quiet" data-text="pausedNote" hidden></p>
+
+  <section id="page" hidden>
+    <span id="page-count"></span>
+    <button type="button" id="show-all" data-text="showAll"></button>
+  </section>
+
+  <form id="add-game">
+    <input id="game-name" maxlength="80" autocomplete="off" data-label="addGameLabel" data-example="addGameLabel">
+    <button class="main" data-text="addGame"></button>
+    <ul id="suggestions"></ul>
+    <p id="add-note" class="quiet" role="status"></p>
+  </form>
+
+  <section>
+    <h2 id="playing-title" data-text="playingTitle"></h2>
+    <ul id="playing"></ul>
+    <p id="empty" class="quiet" data-text="emptyList"></p>
+  </section>
+
+  <button type="button" id="open-library" data-text="openLibrary"></button>
+
+  <script src="../src/matcher.js"></script>
+  <script src="../shared/catalogue.js"></script>
+  <script src="../shared/games.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

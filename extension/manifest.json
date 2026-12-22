@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "NoGamingSpoilers",
+  "description": "__MSG_extensionDescription__",
+  "version": "1.0.0",
+  "default_locale": "en",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "@nogamingspoilers",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "icons": { "48": "icons/icon.svg", "96": "icons/icon.svg", "128": "icons/icon.svg" },
+  "action": { "default_title": "NoGamingSpoilers", "default_popup": "popup/popup.html", "default_icon": "icons/icon.svg" },
+  "options_ui": { "page": "library/library.html", "open_in_tab": true },
+  "permissions": ["storage", "scripting"],
+  "optional_host_permissions": ["*://*/*"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'"
+  },
+  "background": { "scripts": ["src/background.js"] },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*", "*://*.reddit.com/*", "*://*.twitch.tv/*", "*://*.x.com/*", "*://*.twitter.com/*",
+        "*://*.tiktok.com/*", "*://bsky.app/*", "*://*.tumblr.com/*",
+        "*://www.google.com/*", "*://news.google.com/*", "*://www.bing.com/*", "*://duckduckgo.com/*",
+        "*://store.steampowered.com/*", "*://steamcommunity.com/*",
+        "*://*.ign.com/*", "*://*.gamespot.com/*", "*://gamefaqs.gamespot.com/*", "*://*.polygon.com/*",
+        "*://kotaku.com/*", "*://*.pcgamer.com/*", "*://*.gamesradar.com/*", "*://*.eurogamer.net/*",
+        "*://*.rockpapershotgun.com/*", "*://*.vg247.com/*", "*://*.gameinformer.com/*",
+        "*://*.destructoid.com/*", "*://gamerant.com/*", "*://*.thegamer.com/*", "*://screenrant.com/*",
+        "*://*.pcgamesn.com/*", "*://*.resetera.com/*", "*://*.neogaf.com/*", "*://*.fandom.com/*"
+      ],
+      "js": ["src/matcher.js", "src/sites.js", "src/cover.js"],
+      "css": ["src/cover.css"],
+      "run_at": "document_start"
+    }
+  ]
+}

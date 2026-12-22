@@ -1,0 +1,137 @@
+{
+  "extensionDescription": {
+    "message": "隐藏与你正在玩的游戏有关的帖子、视频和评论。所有数据都留在你的电脑上。"
+  },
+  "hiddenPost": {
+    "message": "可能含有剧透。点击显示。"
+  },
+  "hiddenPostLabel": {
+    "message": "已隐藏可能的剧透。按 Enter 键显示。"
+  },
+  "showAll": {
+    "message": "全部显示"
+  },
+  "hiddenOnPage": {
+    "message": "本页已隐藏：$1"
+  },
+  "addGameLabel": {
+    "message": "你正在玩什么游戏？"
+  },
+  "addGame": {
+    "message": "添加"
+  },
+  "alreadyListed": {
+    "message": "该游戏已在列表中。"
+  },
+  "listFull": {
+    "message": "列表已满。请先移除一个游戏。"
+  },
+  "oneWordNote": {
+    "message": "只有一个单词的名称可能会隐藏与游戏无关的帖子。"
+  },
+  "emptyList": {
+    "message": "添加游戏后即可隐藏它的剧透。"
+  },
+  "finishedGames": {
+    "message": "已通关的游戏"
+  },
+  "finishedIt": {
+    "message": "已通关"
+  },
+  "playAgain": {
+    "message": "重新隐藏"
+  },
+  "removeGame": {
+    "message": "移除 $1"
+  },
+  "extraWords": {
+    "message": "同时隐藏这些词（用逗号分隔）"
+  },
+  "extraWordsExample": {
+    "message": "角色、首领或地点名称"
+  },
+  "everySite": {
+    "message": "保护所有网站"
+  },
+  "everySiteNote": {
+    "message": "游戏、视频、社交和搜索网站已受保护。更改后请重新加载已打开的标签页。"
+  },
+  "privacyNote": {
+    "message": "你的列表不会离开此浏览器。NoGamingSpoilers 不会发出任何网络请求。"
+  },
+  "hideSpoilers": {
+    "message": "隐藏剧透"
+  },
+  "pausedNote": {
+    "message": "已暂停。当前不会隐藏剧透。"
+  },
+  "playingTitle": {
+    "message": "正在隐藏剧透的游戏"
+  },
+  "openLibrary": {
+    "message": "选择游戏"
+  },
+  "finishedGame": {
+    "message": "已通关 $1"
+  },
+  "nameTooShort": {
+    "message": "请至少输入两个字符。"
+  },
+  "libraryTitle": {
+    "message": "你在玩什么？"
+  },
+  "libraryIntro": {
+    "message": "选择你还没通关的游戏。在你通关之前，相关的帖子、视频和评论都会被遮住。"
+  },
+  "searchLabel": {
+    "message": "搜索或输入任意游戏"
+  },
+  "genresLabel": {
+    "message": "类型"
+  },
+  "emptyLibrary": {
+    "message": "从架子上选择游戏后，它会显示在这里。"
+  },
+  "hidingSpoilers": {
+    "message": "正在隐藏剧透"
+  },
+  "nowHiding": {
+    "message": "现在会隐藏 $1 的剧透。"
+  },
+  "noLongerHiding": {
+    "message": "不再隐藏 $1 的剧透。"
+  },
+  "notInLibrary": {
+    "message": "架子上没有这款游戏，但你仍然可以添加。"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "genre_all": {
+    "message": "全部"
+  },
+  "genre_rpg": {
+    "message": "角色扮演"
+  },
+  "genre_action": {
+    "message": "动作"
+  },
+  "genre_adventure": {
+    "message": "冒险"
+  },
+  "genre_shooter": {
+    "message": "射击"
+  },
+  "genre_horror": {
+    "message": "恐怖"
+  },
+  "genre_platformer": {
+    "message": "平台跳跃"
+  },
+  "genre_puzzle": {
+    "message": "解谜与悬疑"
+  },
+  "genre_strategy": {
+    "message": "策略与战术"
+  }
+}
