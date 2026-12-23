@@ -10,7 +10,10 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../extension/src/matcher.js'), 'utf8');
 const { buildMatcher } = vm.runInNewContext(`${source}; ({ buildMatcher })`);
 
-const playing = (name, ...extraWords) => buildMatcher([{ name, extraWords, finished: false }]);
+const playing = (name, ...extraWords) => {
+  const findMentions = buildMatcher([{ name, extraWords, finished: false }]);
+  return findMentions && ((sentence) => findMentions([sentence]).length > 0);
+};
 
 const cases = [
   ['Elden Ring', 'ELDEN RING ending explained', true],
@@ -52,4 +55,9 @@ test('finished games are no longer hidden', () => {
 
 test('a name made only of symbols hides nothing', () => {
   assert.equal(playing('???'), null);
+});
+
+test('a mention split over several pieces of text is placed on those pieces', () => {
+  const findMentions = buildMatcher([{ name: 'Elden Ring', extraWords: [], finished: false }]);
+  assert.equal(JSON.stringify(findMentions(['Bread', '', 'the Elden', 'Ring', 'Tea'])), '[[2,3]]');
 });

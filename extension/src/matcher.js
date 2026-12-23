@@ -7,6 +7,8 @@ const ROMAN = ['', '', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', '
 const APOSTROPHES = /['’‘`]/g;
 
 function normalise(text) {
+  // Most text needs none of the Unicode work, which is the slowest part of reading a page.
+  if (/^[\x00-\x7f]*$/.test(text)) return text.toLowerCase().replace(/['`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   return text
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -54,6 +56,30 @@ function shortFormPattern(phrase) {
   return withWordEdges(initials + gap + numeralPattern(value), 'a');
 }
 
+// Joins the parts into one line and remembers where each began, so a page is searched once however deep it is.
+function joinParts(parts) {
+  const starts = [];
+  let line = '';
+  for (const part of parts) {
+    starts.push(line.length);
+    const plain = normalise(part);
+    if (plain) line += `${plain} `;
+  }
+  return { line, starts };
+}
+
+function partAt(starts, position) {
+  let low = 0;
+  let high = starts.length - 1;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (starts[middle] <= position) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}
+
+// The returned function lists each mention as the first and last part it touches.
 function buildMatcher(games) {
   const patterns = new Set();
   for (const game of games) {
@@ -66,7 +92,16 @@ function buildMatcher(games) {
     if (shortForm) patterns.add(shortForm);
   }
   if (patterns.size === 0) return null;
-  const mention = new RegExp([...patterns].join('|'), 'u');
-  // Read both ways: "Baldurs Gate" should find "Baldur's Gate", and "Elden Ring's DLC" is still Elden Ring.
-  return (text) => mention.test(normalise(text)) || mention.test(normalise(text.replace(APOSTROPHES, ' ')));
+  const mention = new RegExp([...patterns].join('|'), 'gu');
+
+  return (parts) => {
+    const readings = [parts];
+    // Read both ways: "Baldurs Gate" should find "Baldur's Gate", and "Elden Ring's DLC" is still Elden Ring.
+    if (parts.some((part) => /['’‘`]/.test(part))) readings.push(parts.map((part) => part.replace(APOSTROPHES, ' ')));
+    return readings.flatMap((reading) => {
+      const { line, starts } = joinParts(reading);
+      return Array.from(line.matchAll(mention), ({ index, 0: found }) =>
+        [partAt(starts, index), partAt(starts, index + found.length - 1)]);
+    });
+  };
 }

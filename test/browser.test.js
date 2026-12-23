@@ -3,12 +3,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
-const fs = require('node:fs');
-const https = require('node:https');
-const os = require('node:os');
-const path = require('node:path');
-const { startFirefox } = require('./firefox.js');
+const { startSite } = require('./site.js');
 
 const PAGES = {
   'www.youtube.com/': `
@@ -36,48 +31,23 @@ const PAGES = {
   'www.example.com/': '<p id="post">Elden Ring ending</p>',
 };
 
+let site;
 let firefox;
-let server;
-let port;
 
-const address = (page) => `https://${page.replace('/', `:${port}/`)}`;
 const isCovered = (selector) => `() => document.querySelector('${selector}').closest('[data-spoiler-cover]') !== null`;
 
-async function saveSettings(settings) {
-  await firefox.run(`() => browser.storage.local.set(${JSON.stringify(settings)})`, firefox.library);
-}
-
+const saveSettings = (settings) => site.saveSettings(settings);
 const playing = (...names) => ({ paused: false, games: names.map((name) => ({ name, extraWords: [], finished: false })) });
 
-function makeCertificate() {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nogamingspoilers-cert-'));
-  const [key, cert] = ['key.pem', 'cert.pem'].map((file) => path.join(folder, file));
-  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost',
-    '-keyout', key, '-out', cert], { stdio: 'ignore', timeout: 20_000 });
-  const pair = { key: fs.readFileSync(key), cert: fs.readFileSync(cert) };
-  fs.rmSync(folder, { recursive: true });
-  return pair;
-}
-
 test.before(async () => {
-  server = https.createServer(makeCertificate(), (request, response) => {
-    const page = PAGES[request.headers.host.split(':')[0] + request.url.split('?')[0]];
-    response.writeHead(page ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' });
-    response.end(`<!DOCTYPE html><html><body>${page ?? ''}</body></html>`);
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  port = server.address().port;
-  firefox = await startFirefox({ hosts: Object.keys(PAGES).map((page) => page.split('/')[0]) });
+  site = await startSite(PAGES);
+  firefox = site.firefox;
 });
-
-test.after(async () => {
-  await firefox?.stop();
-  server.close();
-});
+test.after(() => site?.stop());
 
 test('covers the matching video and leaves the other', async () => {
   await saveSettings(playing('Elden Ring'));
-  await firefox.open(address('www.youtube.com/'));
+  await site.open('www.youtube.com/');
   await firefox.until(isCovered('#spoiler'));
   assert.equal(await firefox.run(isCovered('#bread')), false);
   assert.equal(await firefox.run("() => getComputedStyle(document.querySelector('#spoiler h3 a')).visibility"), 'hidden');
@@ -95,7 +65,7 @@ test('a spoiler is never drawn while the page loads', async () => {
     requestAnimationFrame(look);
   }` });
   for (let load = 0; load < 5; load += 1) {
-    await firefox.open(address('www.youtube.com/'));
+    await site.open('www.youtube.com/');
     await firefox.until(isCovered('#spoiler'));
     await firefox.until("() => !document.documentElement.hasAttribute('data-spoiler-wait')");
     assert.equal(await firefox.run('() => window.framesWithSpoiler'), 0);
@@ -125,7 +95,7 @@ test('the first click shows the post without opening it', async () => {
 });
 
 test('Enter shows a covered post', async () => {
-  await firefox.open(address('www.youtube.com/'));
+  await site.open('www.youtube.com/');
   await firefox.until(isCovered('#spoiler'));
   await firefox.run("() => document.querySelector('#spoiler').focus()");
   await firefox.press('\uE007');
@@ -140,40 +110,40 @@ test('a post loaded later is covered, and uncovered when the element is reused',
 });
 
 test('comments on a video about the game are covered even when they do not name it', async () => {
-  await firefox.open(address('www.youtube.com/watch'));
+  await site.open('www.youtube.com/watch');
   await firefox.until(isCovered('#comment'));
   assert.equal(await firefox.run(isCovered('h1')), false);
 });
 
 test('Reddit posts are matched by short name', async () => {
   await saveSettings(playing("Baldur's Gate 3"));
-  await firefox.open(address('www.reddit.com/'));
+  await site.open('www.reddit.com/');
   await firefox.until(isCovered('#spoiler'));
   assert.equal(await firefox.run(isCovered('#bread')), false);
 });
 
 test('sites without their own rules get whole cards covered', async () => {
   await saveSettings(playing('Elden Ring'));
-  await firefox.open(address('www.ign.com/'));
+  await site.open('www.ign.com/');
   await firefox.until("() => document.querySelectorAll('[data-spoiler-cover]').length === 2");
   assert.equal(await firefox.run("() => document.querySelector('li').hasAttribute('data-spoiler-cover')"), true);
   assert.equal(await firefox.run("() => document.querySelector('#card').hasAttribute('data-spoiler-cover')"), true);
 });
 
 test('an article opened on purpose stays readable, its comments do not', async () => {
-  await firefox.open(address('www.ign.com/article'));
+  await site.open('www.ign.com/article');
   await firefox.until(isCovered('#comments'));
   assert.equal(await firefox.run(isCovered('#body')), false);
 });
 
 test('results inside a form are covered', async () => {
-  await firefox.open(address('store.steampowered.com/search/'));
+  await site.open('store.steampowered.com/search/');
   await firefox.until(isCovered('#row'));
   assert.equal(await firefox.run(isCovered('#other')), false);
 });
 
 test('a container that fills up later is not covered as a whole', async () => {
-  await firefox.open(address('www.pcgamer.com/search/'));
+  await site.open('www.pcgamer.com/search/');
   await firefox.until(isCovered('#results'));
   await firefox.run(`() => {
     for (let n = 1; n <= 30; n += 1) {
@@ -188,13 +158,13 @@ test('a container that fills up later is not covered as a whole', async () => {
 });
 
 test('page headings and search boxes are never covered', async () => {
-  await firefox.open(address('www.gamespot.com/'));
+  await site.open('www.gamespot.com/');
   await new Promise((resolve) => setTimeout(resolve, 500));
   assert.equal(await firefox.run("() => document.querySelectorAll('[data-spoiler-cover]').length"), 0);
 });
 
 test('nothing runs on other websites unless allowed', async () => {
-  await firefox.open(address('www.example.com/'));
+  await site.open('www.example.com/');
   await new Promise((resolve) => setTimeout(resolve, 500));
   assert.equal(await firefox.run(isCovered('#post')), false);
 });
@@ -202,13 +172,13 @@ test('nothing runs on other websites unless allowed', async () => {
 test('every website is covered once the player allows it', async () => {
   await firefox.allowEverySite();
   await firefox.until("() => browser.scripting.getRegisteredContentScripts().then((scripts) => scripts.length === 1)", firefox.library);
-  await firefox.open(address('www.example.com/'));
+  await site.open('www.example.com/');
   await firefox.until(isCovered('#post'));
 });
 
 test('pausing uncovers everything', async () => {
   await saveSettings({ ...playing('Elden Ring'), paused: true });
-  await firefox.open(address('www.youtube.com/'));
+  await site.open('www.youtube.com/');
   await new Promise((resolve) => setTimeout(resolve, 500));
   assert.equal(await firefox.run(isCovered('#spoiler')), false);
 });
