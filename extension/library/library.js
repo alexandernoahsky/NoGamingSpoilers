@@ -67,8 +67,7 @@ function showCases() {
   // Whatever was typed is always offered, so a game missing from the catalogue is one click away.
   const own = normalise(typed).length > 1 && !isListed ? [{ name: typed, genre: 'own' }] : [];
   // Thousands of partial matches would bury the typed name, so it goes first unless a title starts with it.
-  const startsWithTyped = found.length > 0 && squash(found[0].name).startsWith(squash(typed));
-  notYetShown = startsWithTyped ? [...found, ...own] : [...own, ...found];
+  notYetShown = found.length && isLikelyMeant(found[0], typed) ? [...found, ...own] : [...own, ...found];
   byId('cases').replaceChildren();
   showMoreCases();
   if (typed && !found.length) say(text('notInLibrary'));

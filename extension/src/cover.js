@@ -108,7 +108,7 @@ function linkKey(url) {
 
 // What makes a post itself: the places it links to and, unless one of those links names the game, its words.
 function describePost(card) {
-  const isText = card.matches(PROSE) || (rules.replies && card.matches(rules.replies));
+  const isText = card.matches(PROSE) || isReplySection(card);
   const links = new Set();
   let linkNamesGame = false;
   for (const link of isText ? [] : [card, ...card.getElementsByTagName('a')]) {
@@ -122,20 +122,24 @@ function describePost(card) {
   return { links, words };
 }
 
-const hasLinksOf = (known, post) => [...known.links].every((link) => post.links.has(link));
-const isSamePost = (known, post) => known.words === post.words && hasLinksOf(known, post);
+// Sites add a link or two when a post is pointed at; more than that is a feed filling up with other posts.
+const isSamePost = (known, post) => known.words === post.words
+  && post.links.size <= known.links.size + 2
+  && [...known.links].every((link) => post.links.has(link));
 
-// New comments may have been added below since the section was revealed.
-const isStillPost = (known, post) => post.words.startsWith(known.words) && hasLinksOf(known, post);
+const isReplySection = (element) => Boolean(rules.replies) && element.matches(rules.replies);
 
 function isRevealed(card) {
   if (revealedPosts.length === 0) return false;
   const post = describePost(card);
   if (revealedPosts.some((known) => isSamePost(known, post))) return true;
-  // Itself with something added, or part of something larger such as a whole comment section.
   for (let outer = card; outer; outer = outer.parentElement) {
     const known = revealedElements.get(outer);
-    if (known && isStillPost(known, describePost(outer))) return true;
+    if (!known) continue;
+    // Only what was there when it was revealed; a reply loaded into it later may hold a new spoiler.
+    if (known.text.includes(post.words) && [...post.links].every((link) => known.links.has(link))) return true;
+    // A revealed comment section stays open when new comments arrive below.
+    if (isReplySection(outer) && describePost(outer).words.startsWith(known.words)) return true;
   }
   return false;
 }
@@ -287,7 +291,8 @@ function checkTopic() {
   const isSearch = /[?&](q|s|k|term|query|search\w*)=/i.test(location.search);
   const topics = rules.topic && !isSearch ? [...document.querySelectorAll(rules.topic)] : [];
   const wasGame = topicIsGame;
-  topicIsGame = topics.some((topic) => (topic.localName !== 'h1' || isPageHeading(topic)) && mentionsGame(topic));
+  // YouTube keeps the last video's page in the background, out of sight, after you leave it.
+  topicIsGame = topics.some((topic) => (topic.localName !== 'h1' || isPageHeading(topic)) && topic.checkVisibility() && mentionsGame(topic));
   if (topicIsGame && !wasGame) {
     // The heading can arrive after the text it belongs to, which was covered in the meantime.
     uncoverAll();
@@ -391,7 +396,7 @@ const pageChanges = new MutationObserver((mutations) => {
 
 function reveal(card) {
   uncover(card);
-  const post = describePost(card);
+  const post = { ...describePost(card), text: card.textContent.replace(/\d+/g, '') };
   revealedPosts.push(post);
   revealedElements.set(card, post);
   reportCount();

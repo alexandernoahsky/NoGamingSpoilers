@@ -17,6 +17,10 @@ const PAGES = {
   'www.ign.com/bold': `<div id="one">${filler}Elden <b>Ring</b> ends badly. ${filler}</div>`,
   'www.ign.com/nested': `<article><h1>Bread</h1></article><section id="comments"><p id="inner">Elden Ring is great</p><p>She dies</p></section>`,
   'www.ign.com/typing': `<div id="box"><div id="field" contenteditable="plaintext-only">Hello</div></div>`,
+  'www.ign.com/replies': '<main><div id="one">Elden Ring thoughts<div><a href="/1">Bread</a></div></div></main>',
+  'www.ign.com/filling': '<main><div id="feed"><article><a href="/1">Elden Ring one</a></article></div></main>',
+  'www.youtube.com/watch': `<div id="page"><ytd-watch-metadata><div id="title"><h1>Elden Ring first hour</h1></div></ytd-watch-metadata></div>
+    <ytd-comment-view-model id="comment" style="display:block">Nice weather</ytd-comment-view-model>`,
   'www.ign.com/feed': '<div id="feed"></div>',
 };
 
@@ -85,6 +89,34 @@ test('a box you type in is never covered', async () => {
   await firefox.run("() => { document.querySelector('#field').textContent = 'I love Elden Ring'; }");
   await pause(200);
   assert.equal(await firefox.run(hidden('#field')), false);
+});
+
+test('posts loaded into a feed that was revealed early are still covered', async () => {
+  await site.open('www.ign.com/filling');
+  await firefox.until("() => document.querySelector('[data-spoiler-cover]') !== null");
+  await firefox.run("() => document.querySelector('[data-spoiler-cover]').click()");
+  await firefox.run(`async () => {
+    for (let n = 2; n < 9; n += 1) {
+      document.querySelector('#feed').insertAdjacentHTML('beforeend', '<article id="n' + n + '"><a href="/' + n + '">Elden Ring ' + n + '</a></article>');
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+  }`);
+  await firefox.until(hidden('#n8'));
+});
+
+test('a reply loaded into a revealed post is covered', async () => {
+  await site.open('www.ign.com/replies');
+  await firefox.until(hidden('#one'));
+  await firefox.run("() => document.querySelector('[data-spoiler-cover]').click()");
+  await firefox.run("() => document.querySelector('#one').insertAdjacentHTML('beforeend', '<div id=\"reply\"><a href=\"/9\">Elden Ring: she dies</a></div>')");
+  await firefox.until("() => document.querySelector('#reply').matches('[data-spoiler-cover], :has([data-spoiler-cover])')");
+});
+
+test('comments are left alone once the video about the game is out of sight', async () => {
+  await site.open('www.youtube.com/watch');
+  await firefox.until(hidden('#comment'));
+  await firefox.run("() => { document.querySelector('#page').hidden = true; document.body.append('x'); }");
+  await firefox.until("() => !document.querySelector('[data-spoiler-cover]')");
 });
 
 test('posts the site has thrown away are not kept in memory', async () => {

@@ -94,7 +94,16 @@ function searchableGames() {
   return searchable;
 }
 
-const findInCatalogue = (name) => searchableGames().find((entry) => entry.name === squash(name))?.game;
+// "TOTK" is as good as the full title.
+function findInCatalogue(typed) {
+  const wanted = squash(typed);
+  const entries = searchableGames();
+  const found = entries.find(({ name }) => name === wanted) ?? entries.find((entry) => searchPlace(entry, wanted) === 1);
+  return found?.game;
+}
+
+// Whether a title or short name begins with what was typed, rather than merely containing it.
+const isLikelyMeant = (game, typed) => searchPlace(searchableGames().find((entry) => entry.game === game), squash(typed)) < 4;
 
 function squash(text) {
   return normalise(text).replaceAll(' ', '');

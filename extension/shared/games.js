@@ -34,10 +34,11 @@ function tidyWords(typed) {
 
 // Resolves to the message key for a problem, or an empty string once the game is on the list.
 async function addGame(typed) {
-  const name = typed.trim().replace(/\s+/g, ' ');
-  if (normalise(name).length < 2) return 'nameTooShort';
-  const listed = findInCatalogue(name);
-  const game = { name: listed?.name ?? name, extraWords: listed?.shortNames ?? [], finished: false };
+  const written = typed.trim().replace(/\s+/g, ' ');
+  if (normalise(written).length < 2) return 'nameTooShort';
+  const listed = findInCatalogue(written);
+  const name = listed?.name ?? written;
+  const game = { name, extraWords: listed?.shortNames ?? [], finished: false };
   let problem = '';
   await changeGames((games) => {
     const known = games.find(sameGame(name));
@@ -63,5 +64,5 @@ function setExtraWords(name, typed) {
 }
 
 function isOneWord(name) {
-  return /^[\p{Script=Latin}]+$/u.test(name);
+  return /^[\p{Script=Latin}\p{N}]+$/u.test(name);
 }

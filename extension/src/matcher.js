@@ -26,7 +26,9 @@ function numeralValue(token) {
 }
 
 function numeralPattern(value) {
-  return ROMAN[value] ? `(?:${value}|${ROMAN[value]})` : String(value);
+  // Sports games write their years as 08.
+  const digits = value < 10 ? `0?${value}` : String(value);
+  return ROMAN[value] ? `(?:${digits}|${ROMAN[value]})` : digits;
 }
 
 // Japanese and Chinese are written without spaces, so a title there has no word edge to look for.
