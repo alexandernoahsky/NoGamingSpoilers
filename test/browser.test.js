@@ -84,6 +84,34 @@ test('covers the matching video and leaves the other', async () => {
   assert.match(await firefox.run("() => getComputedStyle(document.querySelector('#spoiler'), '::after').content"), /Possible spoiler/);
 });
 
+test('a spoiler is never drawn while the page loads', async () => {
+  const { script } = await firefox.send('script.addPreloadScript', { functionDeclaration: `() => {
+    window.framesWithSpoiler = 0;
+    const look = () => {
+      const headline = document.querySelector('#spoiler h3 a');
+      if (headline?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) window.framesWithSpoiler += 1;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  }` });
+  for (let load = 0; load < 5; load += 1) {
+    await firefox.open(address('www.youtube.com/'));
+    await firefox.until(isCovered('#spoiler'));
+    await firefox.until("() => !document.documentElement.hasAttribute('data-spoiler-wait')");
+    assert.equal(await firefox.run('() => window.framesWithSpoiler'), 0);
+  }
+  await firefox.send('script.removePreloadScript', { script });
+});
+
+test('a page is not left blank if the saved list never arrives', async () => {
+  const opacity = '() => getComputedStyle(document.body).opacity';
+  await firefox.run("() => { document.documentElement.setAttribute('data-spoiler-wait', ''); }");
+  assert.equal(await firefox.run(opacity), '0');
+  await firefox.run('() => { for (const wait of document.body.getAnimations()) wait.currentTime = 5001; }');
+  assert.equal(await firefox.run(opacity), '1');
+  await firefox.run("() => document.documentElement.removeAttribute('data-spoiler-wait')");
+});
+
 test('does not tell the page which game is on the list', async () => {
   const label = await firefox.run("() => document.querySelector('#spoiler').getAttribute('aria-label')");
   assert.doesNotMatch(label, /elden/i);

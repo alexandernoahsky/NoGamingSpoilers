@@ -4,6 +4,7 @@
 
 const COVER = 'data-spoiler-cover';
 const COVERED = `[${COVER}]`;
+const WAITING = 'data-spoiler-wait';
 const LONGEST_CARD = 800;
 const TALLEST_CARD = 1200;
 const PROSE = 'p, blockquote, h1, h2, h3, h4, h5, h6, dd, td, figcaption';
@@ -18,6 +19,9 @@ const rules = rulesFor(location.hostname);
 const revealed = new WeakMap();
 const ownAttributes = new WeakMap();
 const coveredReplies = new WeakSet();
+
+// The saved list can take over half a second to arrive on a busy computer, long enough to read a headline.
+if (document.readyState === 'loading') document.documentElement.setAttribute(WAITING, '');
 
 let mentionsGame = null;
 let topicIsGame = false;
@@ -210,6 +214,14 @@ function changedElements(mutations) {
   return changed;
 }
 
+// Sites often add a post and then its parts; reading the post once is enough.
+function isInsideAnother(element, changed) {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    if (changed.has(parent)) return true;
+  }
+  return false;
+}
+
 const pageChanges = new MutationObserver((mutations) => {
   if (location.href !== address) {
     address = location.href;
@@ -217,8 +229,9 @@ const pageChanges = new MutationObserver((mutations) => {
   }
   if (!mentionsGame || showingAll) return;
   scanReplies();
-  for (const element of changedElements(mutations)) {
-    if (element.isConnected) scan(element);
+  const changed = changedElements(mutations);
+  for (const element of changed) {
+    if (element.isConnected && !isInsideAnother(element, changed)) scan(element);
   }
   reportCount();
 });
@@ -271,4 +284,4 @@ browser.storage.local.get(['games', 'paused']).then((settings) => {
   pageChanges.observe(document.documentElement, {
     subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: READ_ATTRIBUTES,
   });
-});
+}).finally(() => document.documentElement.removeAttribute(WAITING));
