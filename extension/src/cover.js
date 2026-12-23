@@ -5,17 +5,21 @@
 const COVER = 'data-spoiler-cover';
 const COVERED = `[${COVER}]`;
 const WAITING = 'data-spoiler-wait';
+const OWN = 'data-spoiler-own';
 const LONGEST_CARD = 800;
 const PROSE = 'p, blockquote, h1, h2, h3, h4, h5, h6, dd, td, figcaption';
 const LIST_ITEM = 'article, li, [role="article"], [role="listitem"]';
 // Forms with links in them are result lists (Steam wraps its whole search page in one), not places to type.
-const TYPING = 'head, label, select, [role="search"], [contenteditable="true"], form:not(:has(a[href]))';
+const TYPING = 'head, label, select, [role="search"], [role="textbox"], '
+  + '[contenteditable]:not([contenteditable="false"]), form:not(:has(a[href]))';
 const UNREAD_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'TEMPLATE']);
+const HIGHLIGHT_TAGS = new Set(['B', 'I', 'EM', 'STRONG', 'MARK']);
 const READ_ATTRIBUTES = ['title', 'aria-label', 'alt', 'post-title'];
+const LABELLED = READ_ATTRIBUTES.map((name) => `[${name}]`).join();
 
 const rules = rulesFor(location.hostname);
-const revealedPosts = new Set();
-const ownAttributes = new WeakMap();
+const revealedPosts = [];
+const revealedElements = new WeakMap();
 const lengthWhenCovered = new WeakMap();
 const coveredReplies = new WeakSet();
 
@@ -25,31 +29,53 @@ if (document.readyState === 'loading') document.documentElement.setAttribute(WAI
 let findMentions = null;
 let topicIsGame = false;
 let showingAll = false;
-let address = location.href;
+let address = location.pathname + location.search;
 let countTimer = 0;
 let repliesDue = false;
+
+// What a covered post shows instead: no tooltip, and no address in the corner of the window.
+// The label is readable by the site, so it must not say which game is on the list.
+const COVER_ATTRIBUTES = {
+  role: 'button',
+  tabindex: '0',
+  'aria-label': browser.i18n.getMessage('hiddenPostLabel'),
+  title: null,
+  href: null,
+};
+
+// Kept on the element itself, so they can still be put back after the extension is updated.
+function ownAttributes(card) {
+  try {
+    return JSON.parse(card.getAttribute(OWN)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function setOrRemove(element, name, value) {
+  if (value === null) element.removeAttribute(name);
+  else element.setAttribute(name, value);
+}
 
 // Every piece of text under an element, with the element it belongs to.
 function readParts(root) {
   const parts = [];
   const owners = [];
   if (root.closest('script, style, noscript, textarea, template')) return { parts, owners };
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (node) =>
-    UNREAD_TAGS.has(node.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
-  for (let node = root; node; node = walker.nextNode()) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      parts.push(node.data);
-      owners.push(node.parentElement);
-      continue;
-    }
+  const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const { data, parentElement } = texts.currentNode;
+    if (UNREAD_TAGS.has(parentElement.nodeName)) continue;
+    parts.push(data);
+    owners.push(parentElement);
+  }
+  for (const element of [root, ...root.querySelectorAll(LABELLED)]) {
+    const own = element.hasAttribute(COVER) ? ownAttributes(element) : null;
     for (const name of READ_ATTRIBUTES) {
-      // While a card is covered its aria-label is ours, not the site's.
-      const value = name === 'aria-label' && node.hasAttribute(COVER)
-        ? ownAttributes.get(node)?.[name]
-        : node.getAttribute(name);
+      const value = own && name in own ? own[name] : element.getAttribute(name);
       if (!value) continue;
       parts.push(value);
-      owners.push(node);
+      owners.push(element);
     }
   }
   return { parts, owners };
@@ -64,46 +90,84 @@ function textLengthUpTo(element, limit) {
   return length;
 }
 
+// Links inside drawings have no address of their own to compare.
+function addressOf(link) {
+  if (!(link instanceof HTMLAnchorElement)) return null;
+  const href = link.hasAttribute(COVER) ? ownAttributes(link).href : link.getAttribute('href');
+  return href ? URL.parse(href, document.baseURI) : null;
+}
+
+const leadsToThisPage = (url) => url.origin + url.pathname + url.search === location.origin + location.pathname + location.search;
+
 // Sites add tracking to a link when it is hovered or drawn again; it is still the same post.
-function linkKey(link) {
-  const url = URL.parse(link.href);
-  if (!url) return '';
-  for (const extra of ['pp', 't', 'si', 'ref']) url.searchParams.delete(extra);
+function linkKey(url) {
+  const extras = url.searchParams.has('v') ? ['pp', 't', 'si', 'ref'] : ['ref'];
+  for (const extra of extras) url.searchParams.delete(extra);
   return url.origin + url.pathname + url.search;
 }
 
-// Links inside drawings have an object for an address, so only page links count.
-const isPageLink = (element) => element instanceof HTMLAnchorElement && element.href !== '';
-
-const linksIn = (card) => [card, ...card.querySelectorAll('a[href]')].filter(isPageLink);
-
-// A post usually links to its author and tags as well; its own address is the longest.
-function postKey(card) {
-  const keys = linksIn(card).map(linkKey).filter(Boolean);
-  if (keys.length) return keys.reduce((longest, key) => (key.length > longest.length ? key : longest));
-  return card.textContent.trim().slice(0, 200);
+// What makes a post itself: the places it links to and, unless one of those links names the game, its words.
+function describePost(card) {
+  const isText = card.matches(PROSE) || (rules.replies && card.matches(rules.replies));
+  const links = new Set();
+  let linkNamesGame = false;
+  for (const link of isText ? [] : [card, ...card.getElementsByTagName('a')]) {
+    const url = addressOf(link);
+    if (!url || !url.protocol.startsWith('http') || leadsToThisPage(url)) continue;
+    links.add(linkKey(url));
+    linkNamesGame ||= mentionsGame(link);
+  }
+  // Ages and counters change while the post stays the same.
+  const words = linkNamesGame ? '' : (card.textContent.trim() || readParts(card).parts.join(' ')).replace(/\d+/g, '').slice(0, 200);
+  return { links, words };
 }
+
+const hasLinksOf = (known, post) => [...known.links].every((link) => post.links.has(link));
+const isSamePost = (known, post) => known.words === post.words && hasLinksOf(known, post);
+
+// New comments may have been added below since the section was revealed.
+const isStillPost = (known, post) => post.words.startsWith(known.words) && hasLinksOf(known, post);
 
 function isRevealed(card) {
-  if (revealedPosts.size === 0) return false;
-  return revealedPosts.has(postKey(card)) || linksIn(card).some((link) => revealedPosts.has(linkKey(link)));
+  if (revealedPosts.length === 0) return false;
+  const post = describePost(card);
+  if (revealedPosts.some((known) => isSamePost(known, post))) return true;
+  // Itself with something added, or part of something larger such as a whole comment section.
+  for (let outer = card; outer; outer = outer.parentElement) {
+    const known = revealedElements.get(outer);
+    if (known && isStillPost(known, describePost(outer))) return true;
+  }
+  return false;
 }
 
+// Asked about ever larger parts of the page, so it stops at the first second address and avoids parsing any.
 function leadsToOnePlace(element) {
-  let target = isPageLink(element) ? element.href.split('#')[0] : null;
-  for (const link of element.getElementsByTagName('a')) {
-    if (!isPageLink(link)) continue;
-    const next = link.href.split('#')[0];
-    if (target !== null && next !== target) return false;
+  let target = null;
+  const isAnother = (link) => {
+    const href = link.hasAttribute(COVER) ? addressOf(link)?.href : link.href;
+    if (typeof href !== 'string' || href === '') return false;
+    const next = href.split('#')[0];
+    const differs = target !== null && next !== target;
     target = next;
-  }
+    return differs;
+  };
+  if (element.localName === 'a') isAnother(element);
+  for (const link of element.getElementsByTagName('a')) if (isAnother(link)) return false;
   return true;
+}
+
+// Some lists give every post a main heading; those link to the post, the page's own heading does not.
+function isPageHeading(element) {
+  if (element.localName !== 'h1') return false;
+  const link = addressOf(element.closest('a') ?? element.querySelector('a'));
+  return !link || leadsToThisPage(link);
 }
 
 function canCover(element) {
   return !element.matches('html, body, main, [role="main"], nav, header, form, ul, ol, table, tbody')
     && textLengthUpTo(element, LONGEST_CARD) <= LONGEST_CARD
-    && !element.querySelector('h1, main, input[type="search"]');
+    && !element.querySelector('main, input[type="search"]')
+    && ![...element.getElementsByTagName('h1')].some(isPageHeading);
 }
 
 // A thumbnail, headline and blurb that all lead to the same address belong to one card.
@@ -139,6 +203,13 @@ function findCard(mention) {
   return block.matches('img, video, iframe, input, svg, svg *') ? block.closest(':not(img, video, iframe, input, svg, svg *)') : block;
 }
 
+function isInlineWithin(element, block) {
+  for (let step = element; step !== block; step = step.parentElement) {
+    if (getComputedStyle(step).display !== 'inline') return false;
+  }
+  return true;
+}
+
 function mentionedIn(root) {
   const { parts, owners } = readParts(root);
   const elements = new Set();
@@ -146,7 +217,8 @@ function mentionedIn(root) {
     let element = owners[first];
     while (!element.contains(owners[last])) element = element.parentElement;
     // Two neighbouring posts can end and begin with halves of a name; that is not a mention.
-    if (first !== last && !element.closest(PROSE) && !canCover(element)) continue;
+    const isOneSentence = isInlineWithin(owners[first], element) && isInlineWithin(owners[last], element);
+    if (!isOneSentence && !(rules.card && element.closest(rules.card)) && !canCover(element)) continue;
     elements.add(element);
   }
   return elements;
@@ -158,23 +230,27 @@ function coverAll(cards) {
   const placed = wanted.map((card) => (getComputedStyle(card).position === 'static' ? 'flow' : 'placed'));
   wanted.forEach((card, index) => {
     if (card.parentElement.closest(COVERED)) return;
-    ownAttributes.set(card, Object.fromEntries(
-      ['role', 'tabindex', 'aria-label'].map((name) => [name, card.getAttribute(name)])));
+    // Left in place, a cover inside this one would take the click meant for it.
+    for (const inner of card.querySelectorAll(COVERED)) uncover(inner);
     lengthWhenCovered.set(card, textLengthUpTo(card, LONGEST_CARD));
+    const own = {};
+    for (const [name, value] of Object.entries(COVER_ATTRIBUTES)) {
+      own[name] = card.getAttribute(name);
+      setOrRemove(card, name, value);
+    }
+    card.setAttribute(OWN, JSON.stringify(own));
     card.setAttribute(COVER, placed[index]);
-    card.setAttribute('role', 'button');
-    card.setAttribute('tabindex', '0');
-    // Sites can read this label, so it must not say which game is on the list.
-    card.setAttribute('aria-label', browser.i18n.getMessage('hiddenPostLabel'));
   });
 }
 
 function uncover(card) {
-  card.removeAttribute(COVER);
-  for (const [name, value] of Object.entries(ownAttributes.get(card) ?? {})) {
-    if (value === null) card.removeAttribute(name);
-    else card.setAttribute(name, value);
+  const own = ownAttributes(card);
+  for (const [name, value] of Object.entries(COVER_ATTRIBUTES)) {
+    // A site that reused the element has already set its own.
+    if (name in own && card.getAttribute(name) === value) setOrRemove(card, name, own[name]);
   }
+  card.removeAttribute(OWN);
+  card.removeAttribute(COVER);
   coveredReplies.delete(card);
 }
 
@@ -201,7 +277,7 @@ function scan(root) {
   for (const mention of mentionedIn(root)) {
     if (mention.closest(TYPING) || (rules.leaveAlone && mention.closest(rules.leaveAlone))) continue;
     const card = findCard(mention);
-    if (card && !card.matches('h1, body, html')) cards.add(card);
+    if (card && !card.matches('body, html') && !isPageHeading(card)) cards.add(card);
   }
   if (cards.size) coverAll(cards);
 }
@@ -211,13 +287,14 @@ function checkTopic() {
   const isSearch = /[?&](q|s|k|term|query|search\w*)=/i.test(location.search);
   const topics = rules.topic && !isSearch ? [...document.querySelectorAll(rules.topic)] : [];
   const wasGame = topicIsGame;
-  topicIsGame = topics.some(mentionsGame);
+  topicIsGame = topics.some((topic) => (topic.localName !== 'h1' || isPageHeading(topic)) && mentionsGame(topic));
   if (topicIsGame && !wasGame) {
     // The heading can arrive after the text it belongs to, which was covered in the meantime.
     uncoverAll();
     scan(document.documentElement);
   }
   if (!wasGame || topicIsGame) return;
+  scan(document.documentElement);
   for (const card of document.querySelectorAll(COVERED)) {
     if (coveredReplies.has(card) && !mentionsGame(card)) uncover(card);
   }
@@ -249,18 +326,23 @@ function reportCount() {
 }
 
 function countCovered() {
-  return document.querySelectorAll(COVERED).length;
+  // Closed menus and unopened panels hold covered posts too, but nobody can see those.
+  return [...document.querySelectorAll(COVERED)].filter((card) => card.checkVisibility()).length;
 }
 
 function changedElements(mutations) {
   const changed = new Set();
   for (const mutation of mutations) {
     if (mutation.type !== 'childList') {
+      // The label of a covered post is ours; reacting to our own change would go round forever.
+      if (mutation.type === 'attributes' && mutation.target.hasAttribute(COVER)) continue;
       changed.add(mutation.target.nodeType === Node.TEXT_NODE ? mutation.target.parentElement : mutation.target);
       continue;
     }
     for (const node of mutation.addedNodes) {
-      changed.add(node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
+      // "Elden" may already be there when a site adds the highlighted "Ring".
+      const isWhole = node.nodeType === Node.ELEMENT_NODE && !HIGHLIGHT_TAGS.has(node.nodeName);
+      changed.add(isWhole ? node : node.parentElement);
     }
     if (mutation.removedNodes.length) {
       const covered = mutation.target.nodeType === Node.ELEMENT_NODE && mutation.target.closest(COVERED);
@@ -280,11 +362,16 @@ function isInsideAnother(element, changed) {
 }
 
 const pageChanges = new MutationObserver((mutations) => {
-  if (location.href !== address) {
-    address = location.href;
+  const wasShowingAll = showingAll;
+  if (location.pathname + location.search !== address) {
+    address = location.pathname + location.search;
     showingAll = false;
   }
   if (!findMentions || showingAll) return;
+  if (wasShowingAll) {
+    scanPage();
+    return;
+  }
   const changed = changedElements(mutations);
   if (rules.topic && [...changed].some((element) => element.closest(rules.topic) || element.querySelector(rules.topic))) checkTopic();
   for (const element of changed) {
@@ -300,13 +387,13 @@ const pageChanges = new MutationObserver((mutations) => {
       reportCount();
     });
   }
-  // Covering a post changes its attributes; reacting to that would go round forever.
-  pageChanges.takeRecords();
 });
 
 function reveal(card) {
-  revealedPosts.add(postKey(card));
   uncover(card);
+  const post = describePost(card);
+  revealedPosts.push(post);
+  revealedElements.set(card, post);
   reportCount();
 }
 

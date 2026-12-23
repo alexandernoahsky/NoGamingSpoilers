@@ -56,7 +56,8 @@ function markPicked() {
 
 function showCases() {
   const typed = search.value.trim().replace(/\s+/g, ' ');
-  const found = searchCatalogue(typed, genre);
+  const inGenre = searchCatalogue(typed, genre);
+  const found = inGenre.length ? inGenre : searchCatalogue(typed);
   const isListed = CATALOGUE.some(sameGame(typed));
   // Whatever was typed is always offered, so a game missing from the catalogue is one click away.
   const own = normalise(typed).length > 1 && !isListed ? [{ name: typed, genre: 'own' }] : [];
@@ -99,8 +100,13 @@ function listedGame(game) {
   return item;
 }
 
+const shownOnList = (game) => `${game.name}/${game.finished}`;
+
 async function showList() {
+  const before = games.map(shownOnList).join();
   games = await loadGames();
+  // Clicking "Finished it" also saves the words being edited; redrawing then would take the button away mid-click.
+  if (games.length && games.map(shownOnList).join() === before) return;
   const playing = games.filter((game) => !game.finished);
   const finished = games.filter((game) => game.finished);
   byId('playing').replaceChildren(...playing.map(listedGame));
@@ -126,13 +132,21 @@ byId('every-site').addEventListener('change', async (event) => {
 
 browser.storage.local.onChanged.addListener(showList);
 
+async function showEverySite() {
+  byId('every-site').checked = await browser.permissions.contains(EVERY_SITE);
+}
+
+// The permission can also be changed in Firefox's own add-on settings.
+browser.permissions.onAdded.addListener(showEverySite);
+browser.permissions.onRemoved.addListener(showEverySite);
+
 async function open() {
   document.documentElement.lang = browser.i18n.getUILanguage();
   fillText(document);
   showGenres();
   showCases();
   await showList();
-  byId('every-site').checked = await browser.permissions.contains(EVERY_SITE);
+  await showEverySite();
 }
 
 open();

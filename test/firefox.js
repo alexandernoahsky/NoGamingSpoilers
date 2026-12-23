@@ -117,6 +117,13 @@ async function startFirefox({ hosts = [], language = 'en-US', dark = false } = {
       await runInBrowser(`gBrowser.addTab(extension.baseURL + 'popup/popup.html', { triggeringPrincipal: extension.principal })`);
       return findTab('popup/popup.html');
     },
+    collectGarbage: () => runInBrowser(`(async () => {
+      for (let round = 0; round < 3; round += 1) {
+        Services.obs.notifyObservers(null, 'child-gc-request');
+        Services.obs.notifyObservers(null, 'child-cc-request');
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+    })()`),
     // Stands in for the player pressing Allow, which happens in a Firefox window tests cannot click.
     allowEverySite: () => runInBrowser(`ChromeUtils.importESModule('resource://gre/modules/ExtensionPermissions.sys.mjs')
       .ExtensionPermissions.add(extension.id, { permissions: [], origins: ['*://*/*'], data_collection: [] }, extension)`),

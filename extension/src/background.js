@@ -24,10 +24,16 @@ async function matchEverySitePermission() {
   }]);
 }
 
-browser.permissions.onAdded.addListener(matchEverySitePermission);
-browser.permissions.onRemoved.addListener(matchEverySitePermission);
+// One at a time: flicking the switch on and off quickly must end in the state it was left in.
+let lastChange = Promise.resolve();
+function followPermission() {
+  lastChange = lastChange.then(matchEverySitePermission, matchEverySitePermission);
+}
+
+browser.permissions.onAdded.addListener(followPermission);
+browser.permissions.onRemoved.addListener(followPermission);
 browser.runtime.onInstalled.addListener(({ reason }) => {
-  matchEverySitePermission();
+  followPermission();
   if (reason === 'install') browser.runtime.openOptionsPage();
 });
 

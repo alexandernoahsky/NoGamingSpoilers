@@ -5,7 +5,7 @@
 const GENERAL_RULES = {
   card: '',
   topic: 'h1',
-  replies: '#comments, #disqus_thread, .comments',
+  replies: '#comments, #disqus_thread, .comments, .comment-list, .comments-area, [itemprop="comment"]',
   leaveAlone: '',
 };
 

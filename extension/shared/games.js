@@ -20,9 +20,12 @@ async function loadGames() {
 
 const sameGame = (name) => (game) => normalise(game.name) === normalise(name);
 
-// Read again before every write: the toolbar window and the library page can both be open.
-async function changeGames(change) {
-  await browser.storage.local.set({ games: change(await loadGames()) });
+// Two quick clicks, or the toolbar window beside the library, would otherwise overwrite each other's change.
+function changeGames(change) {
+  return navigator.locks.request('games', async () => {
+    const games = change(await loadGames());
+    if (games) await browser.storage.local.set({ games });
+  });
 }
 
 function tidyWords(typed) {
@@ -33,18 +36,17 @@ function tidyWords(typed) {
 async function addGame(typed) {
   const name = typed.trim().replace(/\s+/g, ' ');
   if (normalise(name).length < 2) return 'nameTooShort';
-  const games = await loadGames();
-  const known = games.find(sameGame(name));
-  if (known && !known.finished) return 'alreadyListed';
-  if (!known && games.length >= MOST_GAMES) return 'listFull';
-  if (known) {
-    await setFinished(name, false);
-    return '';
-  }
   const listed = CATALOGUE.find(sameGame(name));
   const game = { name: listed?.name ?? name, extraWords: listed?.shortNames ?? [], finished: false };
-  await changeGames((current) => [game, ...current]);
-  return '';
+  let problem = '';
+  await changeGames((games) => {
+    const known = games.find(sameGame(name));
+    if (known?.finished) return games.map((other) => (other === known ? { ...known, finished: false } : other));
+    if (known) problem = 'alreadyListed';
+    else if (games.length >= MOST_GAMES) problem = 'listFull';
+    return problem ? null : [game, ...games];
+  });
+  return problem;
 }
 
 function removeGame(name) {

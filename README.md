@@ -25,7 +25,7 @@ When you open a page about one of your games, its own text stays readable, becau
 
 - No network requests. The list of games ships with the extension, and its own pages are blocked from connecting anywhere.
 - Your list stays in this browser. It is not synced.
-- Covered posts never say which game they matched, because websites can read that text. A website could still notice that some of its posts are covered.
+- Covered posts never say which game they matched, because websites can read that text. A website that set out to could still work it out from which of its own posts are covered.
 
 More in [PRIVACY.md](PRIVACY.md).
 
