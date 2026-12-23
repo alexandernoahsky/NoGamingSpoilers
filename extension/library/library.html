@@ -18,12 +18,13 @@
     </header>
 
     <form id="find" role="search">
-      <input id="search" type="search" maxlength="80" autocomplete="off" autofocus data-label="searchLabel" data-example="searchLabel">
+      <input id="search" type="search" maxlength="80" autocomplete="off" autofocus>
       <div id="genres" role="group" data-label="genresLabel"></div>
     </form>
     <p id="note" role="status"></p>
 
     <ul id="cases"></ul>
+    <div id="shelf-end"></div>
   </main>
 
   <aside>
@@ -62,6 +63,7 @@
   </template>
 
   <script src="../src/matcher.js"></script>
+  <script src="../shared/more-games.js"></script>
   <script src="../shared/catalogue.js"></script>
   <script src="../shared/games.js"></script>
   <script src="library.js"></script>

@@ -138,3 +138,25 @@ test('searching looks past the chosen genre when it has no match', async () => {
   }`, firefox.library);
   assert.deepEqual(found, ['Stardew Valley']);
 });
+
+test('the shelf fills up as it is scrolled, and searching thousands of games is quick', async () => {
+  // Firefox does not report scrolling in a tab nobody is looking at.
+  await firefox.showLibrary();
+  const result = await firefox.run(`async () => {
+    const search = document.querySelector('#search');
+    const type = (words) => { search.value = words; search.dispatchEvent(new Event('input')); };
+    document.querySelector('#genres button').click();
+    type('');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const before = document.querySelectorAll('.case').length;
+    document.querySelector('#shelf-end').scrollIntoView();
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const after = document.querySelectorAll('.case').length;
+    type('m');
+    const start = performance.now();
+    type('mario');
+    return { before, after, search: performance.now() - start };
+  }`, firefox.library);
+  assert.ok(result.after > result.before, JSON.stringify(result));
+  assert.ok(result.search < 200, JSON.stringify(result));
+});

@@ -84,7 +84,7 @@
     "message": "まだクリアしていないゲームを選んでください。クリアするまで、関連する投稿、動画、コメントを隠します。"
   },
   "searchLabel": {
-    "message": "検索、またはゲーム名を入力"
+    "message": "$1本のゲームから検索、または名前を入力"
   },
   "genresLabel": {
     "message": "ジャンル"
@@ -133,5 +133,14 @@
   },
   "genre_strategy": {
     "message": "ストラテジー"
+  },
+  "genre_fighting": {
+    "message": "格闘"
+  },
+  "genre_simulation": {
+    "message": "シミュレーションと建設"
+  },
+  "genre_sport": {
+    "message": "スポーツとレース"
   }
 }

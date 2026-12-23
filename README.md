@@ -8,7 +8,7 @@ A Firefox extension that hides spoilers for the games you are still playing. Pic
 
 ![The library page, with games as cases on a shelf](docs/library.png)
 
-- Over 200 games to pick from, or type any other game.
+- Over 8,000 games to pick from, or type any other game.
 - Short names are understood: "BG3", "GTA 6", "FF7" and "#EldenRing" all count.
 - Add your own words to a game, such as character or boss names.
 - "Finished it" stops hiding a game and keeps it on your list.
@@ -44,6 +44,8 @@ npm test        # unit tests, then the extension in a real Firefox with a throwa
 npm run lint    # Mozilla's checks
 npm run build   # writes the package to dist/
 ```
+
+`python3 tools/build-games.py` refreshes the long list of games from Wikidata, whose data is public domain. Only this script goes online, never the extension.
 
 To try it, open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and pick `extension/manifest.json`.
 

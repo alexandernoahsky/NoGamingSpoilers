@@ -84,7 +84,7 @@
     "message": "Choisissez les jeux que vous n'avez pas finis. Les publications, vidéos et commentaires à leur sujet restent couverts jusqu'à ce que vous les ayez terminés."
   },
   "searchLabel": {
-    "message": "Rechercher ou saisir un jeu"
+    "message": "Rechercher parmi $1 jeux, ou saisir le vôtre"
   },
   "genresLabel": {
     "message": "Genres"
@@ -133,5 +133,14 @@
   },
   "genre_strategy": {
     "message": "Stratégie et tactique"
+  },
+  "genre_fighting": {
+    "message": "Combat"
+  },
+  "genre_simulation": {
+    "message": "Simulation et construction"
+  },
+  "genre_sport": {
+    "message": "Sport et course"
   }
 }

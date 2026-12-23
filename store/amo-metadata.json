@@ -3,7 +3,7 @@
     "en-US": "Hides posts, videos and comments about the games you are still playing. Pick your games from a shelf, and everything stays on your computer."
   },
   "description": {
-    "en-US": "Still playing? Pick the games you haven't finished, and NoGamingSpoilers covers posts, videos, search results and comments about them. Click a cover to look anyway, or mark the game as finished to stop hiding it.\n\n- Pick from over 200 games, or type any other game\n- Understands short names such as BG3, GTA 6 and FF7\n- Add character, boss or place names to hide\n- Covers comments on videos and articles about your games, even when they don't name the game\n- Works on YouTube, Reddit, Twitch, X, Steam, search engines and gaming sites, with an optional switch for every website\n\nPrivate by design: no network requests, no account, no analytics. Your list never leaves your browser.\n\nIt reads text, so a spoiler that is only in a picture can still get through."
+    "en-US": "Still playing? Pick the games you haven't finished, and NoGamingSpoilers covers posts, videos, search results and comments about them. Click a cover to look anyway, or mark the game as finished to stop hiding it.\n\n- Pick from over 8,000 games, or type any other game\n- Understands short names such as BG3, GTA 6 and FF7\n- Add character, boss or place names to hide\n- Covers comments on videos and articles about your games, even when they don't name the game\n- Works on YouTube, Reddit, Twitch, X, Steam, search engines and gaming sites, with an optional switch for every website\n\nPrivate by design: no network requests, no account, no analytics. Your list never leaves your browser.\n\nIt reads text, so a spoiler that is only in a picture can still get through."
   },
   "categories": [
     "games-entertainment",
@@ -17,6 +17,6 @@
   },
   "version": {
     "license": "MIT",
-    "approval_notes": "Plain JavaScript with no build step or libraries. To test: install, pick Elden Ring in the library page that opens, then search YouTube for elden ring. The optional all-sites permission is requested only by the 'Protect every website' switch. No network requests are made."
+    "approval_notes": "Plain JavaScript with no build step or libraries. shared/more-games.js is a plain list of titles from Wikidata (CC0). To test: install, pick Elden Ring in the library page that opens, then search YouTube for elden ring. The optional all-sites permission is requested only by the 'Protect every website' switch. No network requests are made."
   }
 }

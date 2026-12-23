@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-// Games offered in the picker, grouped by genre, with the short names people use for them.
-// It ships with the extension so that browsing it never tells a server what someone is playing.
+// Games offered in the picker. The best known are listed here with the short names people use for them;
+// thousands more follow from more-games.js. It all ships with the extension so that browsing it never tells a server what someone is playing.
 
-const CATALOGUE = Object.entries({
+const HAND_PICKED = Object.entries({
   rpg: [
     ["Baldur's Gate 3"], ['Elden Ring'], ['Elden Ring Nightreign', 'Nightreign'], ['The Witcher 3: Wild Hunt', 'Witcher 3', 'TW3'],
     ['Cyberpunk 2077', 'Cyberpunk', 'Phantom Liberty'], ['Clair Obscur: Expedition 33', 'Expedition 33', 'Clair Obscur'],
@@ -72,7 +72,29 @@ const CATALOGUE = Object.entries({
   // One from each genre in turn, so the shelf does not open on fifty role-playing games.
   .sort((a, b) => a.place - b.place);
 
-const GENRES = [...new Set(CATALOGUE.map((game) => game.genre))];
+const CATALOGUE = HAND_PICKED.concat(MORE_GAMES.trim().split('\n').map((line) => {
+  const [genre, name] = line.split('|');
+  return { name, genre, shortNames: [] };
+}));
+
+const GENRES = [...new Set(HAND_PICKED.map((game) => game.genre)), 'fighting', 'simulation', 'sport'];
+
+// Worked out on the first search and kept: doing it for thousands of names on every key press is slow.
+let searchable = null;
+function searchableGames() {
+  searchable ??= CATALOGUE.map((game) => {
+    const shortForm = shortFormPattern(normalise(game.name));
+    return {
+      game,
+      name: squash(game.name),
+      shortNames: game.shortNames.map(squash),
+      shortForm: shortForm && new RegExp(`^(?:${shortForm})$`, 'u'),
+    };
+  });
+  return searchable;
+}
+
+const findInCatalogue = (name) => searchableGames().find((entry) => entry.name === squash(name))?.game;
 
 function squash(text) {
   return normalise(text).replaceAll(' ', '');
@@ -80,21 +102,20 @@ function squash(text) {
 
 function searchCatalogue(query, genre = '') {
   const wanted = squash(query);
-  return CATALOGUE
-    .filter((game) => !genre || game.genre === genre)
-    .map((game) => ({ game, place: searchPlace(game, wanted) }))
+  if (!wanted) return CATALOGUE.filter((game) => !genre || game.genre === genre);
+  return searchableGames()
+    .filter(({ game }) => !genre || game.genre === genre)
+    .map((entry) => ({ game: entry.game, place: searchPlace(entry, wanted) }))
     .filter(({ place }) => place >= 0)
     .sort((a, b) => a.place - b.place)
     .map(({ game }) => game);
 }
 
-// Titles that start with what was typed come first, then short names such as BG3, then the rest.
-function searchPlace(game, wanted) {
-  if (!wanted) return 0;
-  const name = squash(game.name);
-  if (name.startsWith(wanted)) return 0;
-  const isShortForm = shortFormPattern(normalise(game.name));
-  if (isShortForm && new RegExp(`^(?:${isShortForm})$`, 'u').test(wanted)) return 1;
-  if (game.shortNames.some((short) => squash(short).startsWith(wanted))) return 1;
-  return name.includes(wanted) ? 2 : -1;
+// The exact title comes first, then titles that start with what was typed, short names such as BG3, and the rest.
+function searchPlace({ name, shortNames, shortForm }, wanted) {
+  if (name === wanted) return 0;
+  if (shortNames.includes(wanted) || shortForm?.test(wanted)) return 1;
+  if (name.startsWith(wanted)) return 2;
+  if (shortNames.some((short) => short.startsWith(wanted))) return 3;
+  return name.includes(wanted) ? 4 : -1;
 }

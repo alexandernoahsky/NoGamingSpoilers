@@ -117,6 +117,8 @@ async function startFirefox({ hosts = [], language = 'en-US', dark = false } = {
       await runInBrowser(`gBrowser.addTab(extension.baseURL + 'popup/popup.html', { triggeringPrincipal: extension.principal })`);
       return findTab('popup/popup.html');
     },
+    showLibrary: () => runInBrowser(`(gBrowser.selectedTab = gBrowser.tabs.find((tab) =>
+      tab.linkedBrowser.currentURI.spec.endsWith('library/library.html')))`),
     collectGarbage: () => runInBrowser(`(async () => {
       for (let round = 0; round < 3; round += 1) {
         Services.obs.notifyObservers(null, 'child-gc-request');

@@ -2,6 +2,7 @@
 // The library page: pick games from a shelf of cases, and look after the list beside it.
 
 const EVERY_SITE = { origins: ['*://*/*'] };
+const CASES_AT_ONCE = 120;
 
 // One drawing per genre, on a 24 by 24 grid.
 const GENRE_ART = {
@@ -12,12 +13,16 @@ const GENRE_ART = {
   horror: 'M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2zM9.5 11v1M14.5 11v1',
   platformer: 'M3 20h6v-5h6v-5h6M6 11V4M3 7l3-3 3 3',
   puzzle: 'M4 8h5a2.5 2.5 0 1 1 5 0h5v5a2.5 2.5 0 1 0 0 5v3H4z',
+  fighting: 'M6 11V7a2 2 0 0 1 4 0V6a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v7a6 6 0 0 1-6 6H9a4 4 0 0 1-3-4zM10 7v4M14 7v4M6 13h6',
+  simulation: 'M4 21V10l5-4 5 4v11M14 21V4h6v17M3 21h18M8 13h2M8 17h2M17 8v1M17 12v1M17 16v1',
+  sport: 'M5 21V3M5 4h14v10H5M9.67 4v10M14.33 4v10M5 9h14',
   strategy: 'M7 21h10M8 18h8l-1-7H9zM7 4v5l2 2h6l2-2V4h-3v2h-1V4h-2v2h-1V4z',
 };
 
 const search = byId('search');
 let genre = '';
 let games = [];
+let notYetShown = [];
 
 function say(message) {
   byId('note').textContent = message;
@@ -58,14 +63,29 @@ function showCases() {
   const typed = search.value.trim().replace(/\s+/g, ' ');
   const inGenre = searchCatalogue(typed, genre);
   const found = inGenre.length ? inGenre : searchCatalogue(typed);
-  const isListed = CATALOGUE.some(sameGame(typed));
+  const isListed = Boolean(findInCatalogue(typed));
   // Whatever was typed is always offered, so a game missing from the catalogue is one click away.
   const own = normalise(typed).length > 1 && !isListed ? [{ name: typed, genre: 'own' }] : [];
-  byId('cases').replaceChildren(...[...found, ...own].map(gameCase));
+  // Thousands of partial matches would bury the typed name, so it goes first unless a title starts with it.
+  const startsWithTyped = found.length > 0 && squash(found[0].name).startsWith(squash(typed));
+  notYetShown = startsWithTyped ? [...found, ...own] : [...own, ...found];
+  byId('cases').replaceChildren();
+  showMoreCases();
   if (typed && !found.length) say(text('notInLibrary'));
   else say('');
-  markPicked();
 }
+
+function showMoreCases() {
+  byId('cases').append(...notYetShown.splice(0, CASES_AT_ONCE).map(gameCase));
+  markPicked();
+  // Asked again from the start, or it stays silent when the end of the shelf is still in view.
+  shelfEnd.disconnect();
+  if (notYetShown.length) shelfEnd.observe(byId('shelf-end'));
+}
+
+const shelfEnd = new IntersectionObserver(([end]) => {
+  if (end.isIntersecting) showMoreCases();
+}, { rootMargin: '800px' });
 
 function showGenres() {
   byId('genres').replaceChildren(...['', ...GENRES].map((name) => {
@@ -143,6 +163,9 @@ browser.permissions.onRemoved.addListener(showEverySite);
 async function open() {
   document.documentElement.lang = browser.i18n.getUILanguage();
   fillText(document);
+  const label = text('searchLabel', CATALOGUE.length.toLocaleString(browser.i18n.getUILanguage()));
+  search.placeholder = label;
+  search.setAttribute('aria-label', label);
   showGenres();
   showCases();
   await showList();

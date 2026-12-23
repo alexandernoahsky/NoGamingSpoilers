@@ -84,7 +84,7 @@
     "message": "Pick the games you haven't finished. Posts, videos and comments about them stay covered until you say you're done."
   },
   "searchLabel": {
-    "message": "Search, or type any game"
+    "message": "Search $1 games, or type your own"
   },
   "genresLabel": {
     "message": "Genres"
@@ -133,5 +133,14 @@
   },
   "genre_strategy": {
     "message": "Strategy and tactics"
+  },
+  "genre_fighting": {
+    "message": "Fighting"
+  },
+  "genre_simulation": {
+    "message": "Simulation and building"
+  },
+  "genre_sport": {
+    "message": "Sports and racing"
   }
 }

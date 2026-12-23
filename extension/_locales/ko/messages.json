@@ -84,7 +84,7 @@
     "message": "아직 끝내지 않은 게임을 고르세요. 완료할 때까지 관련 게시물, 동영상, 댓글을 가려 둡니다."
   },
   "searchLabel": {
-    "message": "검색하거나 게임 이름 입력"
+    "message": "게임 $1개에서 검색하거나 직접 입력"
   },
   "genresLabel": {
     "message": "장르"
@@ -133,5 +133,14 @@
   },
   "genre_strategy": {
     "message": "전략 및 전술"
+  },
+  "genre_fighting": {
+    "message": "격투"
+  },
+  "genre_simulation": {
+    "message": "시뮬레이션 및 건설"
+  },
+  "genre_sport": {
+    "message": "스포츠 및 레이싱"
   }
 }

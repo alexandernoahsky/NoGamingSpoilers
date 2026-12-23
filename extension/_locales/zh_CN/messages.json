@@ -84,7 +84,7 @@
     "message": "选择你还没通关的游戏。在你通关之前，相关的帖子、视频和评论都会被遮住。"
   },
   "searchLabel": {
-    "message": "搜索或输入任意游戏"
+    "message": "搜索 $1 款游戏，或输入其他游戏"
   },
   "genresLabel": {
     "message": "类型"
@@ -133,5 +133,14 @@
   },
   "genre_strategy": {
     "message": "策略与战术"
+  },
+  "genre_fighting": {
+    "message": "格斗"
+  },
+  "genre_simulation": {
+    "message": "模拟与建造"
+  },
+  "genre_sport": {
+    "message": "体育与竞速"
   }
 }

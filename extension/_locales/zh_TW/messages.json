@@ -84,7 +84,7 @@
     "message": "選擇你還沒破關的遊戲。在你破關之前，相關的貼文、影片和留言都會被遮住。"
   },
   "searchLabel": {
-    "message": "搜尋或輸入任何遊戲"
+    "message": "搜尋 $1 款遊戲，或輸入其他遊戲"
   },
   "genresLabel": {
     "message": "類型"
@@ -133,5 +133,14 @@
   },
   "genre_strategy": {
     "message": "策略與戰術"
+  },
+  "genre_fighting": {
+    "message": "格鬥"
+  },
+  "genre_simulation": {
+    "message": "模擬與建造"
+  },
+  "genre_sport": {
+    "message": "運動與競速"
   }
 }

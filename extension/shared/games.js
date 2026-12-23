@@ -36,7 +36,7 @@ function tidyWords(typed) {
 async function addGame(typed) {
   const name = typed.trim().replace(/\s+/g, ' ');
   if (normalise(name).length < 2) return 'nameTooShort';
-  const listed = CATALOGUE.find(sameGame(name));
+  const listed = findInCatalogue(name);
   const game = { name: listed?.name ?? name, extraWords: listed?.shortNames ?? [], finished: false };
   let problem = '';
   await changeGames((games) => {

@@ -31,6 +31,7 @@ h1 + p { max-width: 60ch; margin-top: 10px; font-size: 17px; color: var(--quiet)
 #genres button[aria-pressed="true"] { color: var(--on-button); background: var(--button); border-color: var(--button); }
 #note { min-height: 22px; margin: 4px 0 8px; font-weight: 600; }
 
+#shelf-end { height: 1px; }
 #cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 18px 16px; }
 
 .case {
@@ -57,6 +58,9 @@ h1 + p { max-width: 60ch; margin-top: 10px; font-size: 17px; color: var(--quiet)
 .case[data-genre="platformer"] { --case: var(--teal); }
 .case[data-genre="puzzle"] { --case: var(--amber); }
 .case[data-genre="strategy"] { --case: var(--rust); }
+.case[data-genre="fighting"] { --case: var(--crimson); }
+.case[data-genre="simulation"] { --case: var(--olive); }
+.case[data-genre="sport"] { --case: var(--sky); }
 
 .case:hover { outline: 3px solid var(--case); outline-offset: 3px; }
 .case:focus-visible { outline: 3px solid var(--button); outline-offset: 3px; }
